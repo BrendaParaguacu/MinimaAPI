@@ -1,20 +1,24 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using minimal.Application.Services;
+using minimal.Domain.DTOs;
+using minimal.Domain.Interfaces;
 
 namespace minimal.API.Controllers;
 
 [ApiController]
 [Route("api/products")]
 [Authorize] // 🔥 exige token
-public class ProductController(ProductService productService) : ControllerBase
+public class ProductController(IProductService productService) : ControllerBase
 {
-    private readonly ProductService _productService = productService;
+    private readonly IProductService _productService = productService;
 
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateProductRequest request)
     {
-        var id = await _productService.Create(request.Name);
+        CreateProductDto dto = new(request.Name, request.Price);
+        
+        var id = await _productService.CreateAsync(dto);
 
         return Ok(new { id });
     }
@@ -28,4 +32,4 @@ public class ProductController(ProductService productService) : ControllerBase
     }
 }
 
-public record CreateProductRequest(string Name);
+public record CreateProductRequest(string Name, decimal Price);
